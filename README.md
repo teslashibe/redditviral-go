@@ -92,6 +92,27 @@ Key differences from X/Twitter:
 - **Questions drive comments** — the strongest indirect ranking signal
 - **Self-promotion is penalized** — Reddit's 10:1 rule
 
+## MCP support
+
+This package ships an [MCP](https://modelcontextprotocol.io/) tool surface in `./mcp` for use with [`teslashibe/mcptool`](https://github.com/teslashibe/mcptool)-compatible hosts (e.g. [`teslashibe/agent-setup`](https://github.com/teslashibe/agent-setup)). 8 tools cover the full scorer API: title/post/author/batch scoring, LLM-driven optimisation (title and post), standalone prompt generation, and weight inspection.
+
+```go
+import (
+    "github.com/teslashibe/mcptool"
+    redditviral "github.com/teslashibe/redditviral-go"
+    rvmcp "github.com/teslashibe/redditviral-go/mcp"
+)
+
+scorer := redditviral.New(redditviral.WithLLMProvider(myProvider))
+provider := rvmcp.Provider{}
+for _, tool := range provider.Tools() {
+    // register tool with your MCP server, passing scorer as the
+    // opaque client argument when invoking
+}
+```
+
+A coverage test in `mcp/mcp_test.go` fails if a new exported method is added to `*Scorer` without either being wrapped by an MCP tool or being added to `mcp.Excluded` with a reason — keeping the MCP surface in lockstep with the package API is enforced by CI rather than convention.
+
 ## Zero Dependencies
 
-stdlib only. No external packages.
+The core scorer is stdlib only. The optional `./mcp` subpackage pulls in `github.com/teslashibe/mcptool` (and its single transitive dep, `github.com/invopop/jsonschema`) for schema reflection.
